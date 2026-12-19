@@ -32,10 +32,21 @@
   color: #18181b;
 }
 .s33-title-wrap b {
-  font-size: 13.5px;
+  font-family: 'MarkSerifSC', 'Songti SC', Georgia, serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 .s33-sec-title b {
-  font-size: 12.5px;
+  font-family: 'MarkSerifSC', 'Songti SC', Georgia, serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.s33-root textarea {
+  font-family: 'MarkWenKai', 'Kaiti SC', -apple-system, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.65;
 }
 .s33-sec-head {
   display: flex;

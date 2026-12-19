@@ -258,10 +258,11 @@ export default function TimeCapsuleCanvas({ c, change, open }) {
         )}
       </div>
 
-      {/* WebGL1 3D 亚克力流沙烫金纪念卡舞台（MIT sar.glsl 驱动） */}
+      {/* 纯画面 3D 全息闪卡舞台（卡面零压字，下方排印介绍） */}
       <CapsuleHoloCard
         artSrc={displayArtSrc}
         artLabel={displayArtLabel}
+        artIntro={artMeta.intro || ''}
         sealed={Boolean(pack)}
         stamp={pack?.stamp || ''}
         ritualSeq={ritualSeq}

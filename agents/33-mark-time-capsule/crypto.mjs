@@ -42,11 +42,11 @@ const aadFor = (unlockAt) => encoder.encode(unlockAt ? `${id}|unlock:${unlockAt}
 const params = (iv, unlockAt) => ({ name: 'AES-GCM', iv, additionalData: aadFor(unlockAt) })
 
 export const WUHAN_ARTS = [
-  { id: 'yellow-crane', label: '黄鹤楼暮光', src: '/card-yellow-crane-tower-700.webp', accent: '#9a5b13' },
-  { id: 'jianghanguan', label: '江汉关钟声', src: '/card-jianghanguan-700.webp', accent: '#365880' },
-  { id: 'river-bridge', label: '长江大桥晚风', src: '/card-river-bridge-700.webp', accent: '#8b3a2b' },
-  { id: 'east-lake', label: '东湖凌波门', src: '/card-east-lake-700.webp', accent: '#236c5e' },
-  { id: 'bagong', label: '巴公房子秋光', src: '/card-bagong-700.webp', accent: '#9d432f' },
+  { id: 'yellow-crane', label: '黄鹤楼暮光', intro: '蛇山之巅 · 登楼望长江千古落日', src: '/card-yellow-crane-tower-700.webp', accent: '#9a5b13' },
+  { id: 'jianghanguan', label: '江汉关钟声', intro: '1924 汉口江滩 · 百年报时钟楼', src: '/card-jianghanguan-700.webp', accent: '#365880' },
+  { id: 'river-bridge', label: '长江大桥晚风', intro: '1957 万里长江第一桥 · 龟蛇暮云', src: '/card-river-bridge-700.webp', accent: '#8b3a2b' },
+  { id: 'east-lake', label: '东湖凌波门', intro: '珞珈山麓 · 栈桥晨光水天一色', src: '/card-east-lake-700.webp', accent: '#236c5e' },
+  { id: 'bagong', label: '巴公房子秋光', intro: '1910 俄式红砖公寓 · 黎黄陂路历史街区', src: '/card-bagong-700.webp', accent: '#9d432f' },
 ]
 
 export async function seal(pass, answers, meta = {}) {

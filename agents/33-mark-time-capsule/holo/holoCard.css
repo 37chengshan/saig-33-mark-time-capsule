@@ -1,12 +1,37 @@
 /*
  * Open-source holographic card optics adapted from kongyo2/cards-css (MIT License)
  * and simeydotme/pokemon-cards-css sunpillar/foil blend architecture.
+ * Editorial Chinese Typography: Noto Serif SC + LXGW WenKai (SIL OFL 1.1).
  */
+@font-face {
+  font-family: 'MarkSerifSC';
+  src: url('/fonts/NotoSerifSC-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'MarkSerifSC';
+  src: url('/fonts/NotoSerifSC-SemiBold.ttf') format('truetype');
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'MarkWenKai';
+  src: url('/fonts/LXGWWenKai-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 .s33-holo-stage {
-  --card-aspect: 0.718;
+  --card-aspect: 0.725;
   --card-radius: 16px;
   --card-edge: hsl(45, 100%, 78%);
   --card-glow: hsl(42, 95%, 74%);
+  --font-editorial: 'MarkSerifSC', 'Songti SC', 'Noto Serif SC', Georgia, serif;
+  --font-literary: 'MarkWenKai', 'Kaiti SC', 'STKaiti', serif;
   --sunpillar-1: hsl(2, 100%, 73%);
   --sunpillar-2: hsl(53, 100%, 69%);
   --sunpillar-3: hsl(93, 100%, 69%);
@@ -25,32 +50,30 @@
     radial-gradient(circle at 46% 68%, rgba(212,245,255,0.92) 0 1px, transparent 1.6px),
     radial-gradient(circle at 82% 78%, rgba(255,220,248,0.88) 0 1.2px, transparent 1.8px),
     radial-gradient(circle at 31% 86%, rgba(255,255,255,0.85) 0 0.9px, transparent 1.5px);
-}
 
-.s33-holo-stage {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 18px 14px 14px;
+  gap: 16px;
+  padding: 24px 18px 18px;
   border-radius: 16px;
-  border: 1px solid #e4e4e7;
-  background: radial-gradient(circle at 50% 30%, #fafaf9 0%, #f1f2f5 100%);
+  border: 1px solid #e7e7ea;
+  background: radial-gradient(circle at 50% 26%, #fcfcfa 0%, #f3f4f6 100%);
   overflow: hidden;
   touch-action: pan-y;
 }
 
 :root[data-theme='dark'] .s33-holo-stage {
   border-color: rgba(255, 255, 255, 0.08);
-  background: radial-gradient(circle at 50% 26%, #1b1e28 0%, #0d0f14 100%);
+  background: radial-gradient(circle at 50% 24%, #181b24 0%, #0c0e13 100%);
 }
 
 .s33-holo-scene {
   position: relative;
-  width: min(100%, 272px);
+  width: min(100%, 284px);
   aspect-ratio: var(--card-aspect);
-  perspective: 820px;
+  perspective: 860px;
 }
 
 .holo-card {
@@ -102,8 +125,8 @@
   transition: box-shadow 260ms ease;
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.24),
-    0 18px 38px -14px rgba(15, 23, 42, 0.45),
-    0 6px 16px -6px rgba(15, 23, 42, 0.28);
+    0 20px 42px -14px rgba(15, 23, 42, 0.44),
+    0 6px 16px -6px rgba(15, 23, 42, 0.24);
   will-change: transform;
 }
 
@@ -116,8 +139,8 @@
 .holo-card.is-interacting .holo-card__rotator {
   box-shadow:
     0 0 2px 1px rgba(255, 255, 255, 0.55),
-    0 0 14px 1px color-mix(in srgb, var(--card-glow) 45%, transparent),
-    0 24px 48px -14px rgba(0, 0, 0, 0.58);
+    0 0 16px 1px color-mix(in srgb, var(--card-glow) 45%, transparent),
+    0 26px 50px -14px rgba(0, 0, 0, 0.56);
 }
 
 .holo-card__face {
@@ -143,14 +166,14 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 18px;
+  padding: 16px;
   color: #f4f4f5;
 }
 .holo-card__back .holo-card__shine {
-  opacity: calc(var(--card-opacity) * 0.32) !important;
+  opacity: calc(var(--card-opacity) * 0.30) !important;
 }
 .holo-card__back .holo-card__glare {
-  opacity: calc(var(--card-opacity) * 0.45) !important;
+  opacity: calc(var(--card-opacity) * 0.42) !important;
 }
 
 .holo-card__image {
@@ -162,25 +185,6 @@
   display: block;
   transform: scale(1.04) translate3d(calc(var(--pointer-dx) * -4px), calc(var(--pointer-dy) * -4px), 0);
   transition: transform 90ms linear;
-}
-
-.holo-card__vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(180deg, rgba(10, 12, 16, 0.22) 0%, transparent 28%, transparent 62%, rgba(10, 12, 16, 0.84) 100%);
-  z-index: 1;
-}
-
-.holo-card__foil-rim {
-  position: absolute;
-  inset: 8px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 240, 198, 0.46);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
-  pointer-events: none;
-  z-index: 2;
 }
 
 /* ==================== Core Optical Foil Stack (cards-css MIT) ==================== */
@@ -214,13 +218,13 @@
     farthest-corner circle at var(--pointer-x) var(--pointer-y),
     hsla(0, 0%, 100%, 0.72) 8%,
     hsla(0, 0%, 100%, 0.32) 26%,
-    hsla(0, 0%, 0%, 0.36) 92%
+    hsla(0, 0%, 0%, 0.32) 92%
   );
   opacity: calc(var(--card-opacity) * var(--hc-glare-opacity));
   mix-blend-mode: overlay;
 }
 
-/* 1. Classic Holo (pokemon-cards-css / cards-css holo) */
+/* 1. Classic Holo */
 .holo-card[data-effect='holo'] .holo-card__shine {
   --scanlines-space: 1px;
   --bars: 3%;
@@ -238,13 +242,7 @@
       var(--yellow),
       var(--red)
     ),
-    repeating-linear-gradient(
-      90deg,
-      #000 0px,
-      #000 2px,
-      #666 2px,
-      #666 4px
-    );
+    repeating-linear-gradient(90deg, #000 0px, #000 2px, #666 2px, #666 4px);
   background-position:
     calc(((50% - var(--background-x)) * 2.6) + 50%) calc(((50% - var(--background-y)) * 3.5) + 50%),
     center center;
@@ -287,7 +285,7 @@
   filter: brightness(0.65) contrast(3.2);
 }
 
-/* 2. Prism (conic sunpillar diffraction) */
+/* 2. Prism */
 .holo-card[data-effect='prism'] .holo-card__shine {
   background-image:
     repeating-conic-gradient(
@@ -331,7 +329,7 @@
   opacity: calc(0.36 + var(--pointer-from-center) * 0.44);
 }
 
-/* 3. Gold (museum liquid foil + etched micro-grain) */
+/* 3. Gold */
 .holo-card[data-effect='gold'] {
   --gold-1: hsl(45, 95%, 74%);
   --gold-2: hsl(39, 90%, 55%);
@@ -392,7 +390,7 @@
   opacity: calc(0.28 + var(--pointer-from-center) * 0.45);
 }
 
-/* 4. Cosmos (starfield sparkle + diagonal prism) */
+/* 4. Cosmos */
 .holo-card[data-effect='cosmos'] {
   --space: 4%;
   --angle: 82deg;
@@ -426,7 +424,7 @@
   opacity: calc(var(--card-opacity) * 0.85);
 }
 
-/* 5. Aurora (dual cross-angle iridescent bands) */
+/* 5. Aurora */
 .holo-card[data-effect='aurora'] {
   --aurora-1: hsl(158, 90%, 62%);
   --aurora-2: hsl(186, 95%, 64%);
@@ -476,82 +474,12 @@
   opacity: 0.72;
 }
 
-/* ==================== Card Typography Overlay (Parallax Floating Layer) ==================== */
-.holo-card__top-bar {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  right: 14px;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  pointer-events: none;
-  transform: translate3d(calc(var(--pointer-dx) * 3px), calc(var(--pointer-dy) * 3px), 16px);
-}
-
-.holo-card__badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: rgba(14, 16, 22, 0.74);
-  border: 1px solid rgba(255, 240, 200, 0.34);
-  color: #fff6dc;
-  font-size: 10.5px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  backdrop-filter: blur(4px);
-}
-
-.holo-card__badge-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #e11d48;
-  box-shadow: 0 0 6px rgba(225, 29, 72, 0.7);
-}
-
-.holo-card__plate {
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 14px;
-  z-index: 5;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: rgba(12, 14, 18, 0.68);
-  border: 1px solid rgba(244, 212, 134, 0.42);
-  backdrop-filter: blur(6px);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  pointer-events: none;
-  transform: translate3d(calc(var(--pointer-dx) * 4px), calc(var(--pointer-dy) * 4px), 18px);
-}
-
-.holo-card__plate b {
-  font-size: 16px;
-  font-weight: 700;
-  color: #fff8e6;
-  letter-spacing: 0.02em;
-  line-height: 1.25;
-}
-
-.holo-card__plate small {
-  font-size: 11px;
-  color: #e7c57a;
-  font-family: ui-monospace, SFMono-Regular, -apple-system, 'PingFang SC', monospace;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Collector Back Face */
+/* ==================== Collector Back Face (Editorial Serif) ==================== */
 .holo-back__frame {
   flex: 1;
   border-radius: 10px;
-  border: 1px solid rgba(242, 206, 126, 0.34);
-  padding: 16px 14px;
+  border: 1px solid rgba(242, 206, 126, 0.36);
+  padding: 18px 14px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -562,24 +490,26 @@
 }
 
 .holo-back__kicker {
+  font-family: var(--font-editorial);
   font-size: 10.5px;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: #e7c57a;
-  font-weight: 600;
 }
 
 .holo-back__emblem {
-  width: 72px;
-  height: 72px;
+  width: 70px;
+  height: 70px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #ca4432, #98271b 58%, #64150e);
-  border: 1.5px solid #f5d58a;
+  border: 1.4px solid #f5d58a;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
   display: grid;
   place-items: center;
   color: #fff3c9;
-  font: 700 22px/1 'Songti SC', 'STSong', serif;
+  font-family: var(--font-editorial);
+  font-size: 24px;
+  font-weight: 600;
 }
 
 .holo-back__meta {
@@ -587,12 +517,15 @@
   gap: 4px;
   width: 100%;
   padding-top: 10px;
-  border-top: 1px dashed rgba(242, 206, 126, 0.25);
+  border-top: 1px dashed rgba(242, 206, 126, 0.24);
 }
 
 .holo-back__meta b {
-  font-size: 14px;
+  font-family: var(--font-editorial);
+  font-size: 15px;
+  font-weight: 600;
   color: #fff6dc;
+  letter-spacing: 0.04em;
 }
 
 .holo-back__meta code {
@@ -601,42 +534,155 @@
   font-family: ui-monospace, SFMono-Regular, monospace;
 }
 
-/* Foil Craft Switcher Bar */
-.s33-foil-bar {
+/* ==================== Museum Plaque Below Pure Flashcard ==================== */
+.s33-plaque {
+  width: 100%;
+  max-width: 340px;
+  padding-top: 12px;
+  border-top: 1px solid #e4e4e7;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+:root[data-theme='dark'] .s33-plaque {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+.s33-plaque-row {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.s33-plaque-title {
+  font-family: var(--font-editorial);
+  font-size: 18px;
+  font-weight: 600;
+  color: #18181b;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+}
+
+:root[data-theme='dark'] .s33-plaque-title {
+  color: #f4f4f5;
+}
+
+.s33-plaque-seal {
+  font-family: var(--font-editorial);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(200, 50, 50, 0.42);
+  background: rgba(200, 50, 50, 0.06);
+  color: #b42828;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+:root[data-theme='dark'] .s33-plaque-seal {
+  border-color: rgba(252, 165, 165, 0.36);
+  background: rgba(200, 50, 50, 0.14);
+  color: #fca5a5;
+}
+
+.s33-plaque-intro {
+  font-family: var(--font-literary);
+  font-size: 13px;
+  color: #52525b;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+}
+
+:root[data-theme='dark'] .s33-plaque-intro {
+  color: #a1a1aa;
+}
+
+/* ==================== Kling / Figma Style Hairline Segmented Foil Bar ==================== */
+.s33-foil-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
   flex-wrap: wrap;
-  gap: 5px;
+  justify-content: center;
+}
+
+.s33-foil-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 9px;
+  background: #eceef1;
+  border: 1px solid #e1e3e8;
+  gap: 2px;
+}
+
+:root[data-theme='dark'] .s33-foil-seg {
+  background: #14171e;
+  border-color: rgba(255, 255, 255, 0.09);
 }
 
 .s33-foil-pill {
   height: 25px;
   padding: 0 9px;
-  border-radius: 999px;
-  border: 1px solid #d4d4d8;
-  background: #ffffff;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
   color: #52525b;
-  font-size: 11px;
-  font-weight: 500;
+  font-family: var(--font-editorial);
+  font-size: 11.5px;
+  font-weight: 400;
   cursor: pointer;
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 .s33-foil-pill.is-on {
-  border-color: #18181b;
-  background: #18181b;
-  color: #ffffff;
+  border-color: #dcdde2;
+  background: #ffffff;
+  color: #18181b;
   font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
 :root[data-theme='dark'] .s33-foil-pill {
-  background: #16181d;
-  border-color: rgba(255, 255, 255, 0.12);
-  color: #a1a1aa;
+  color: #9ca3af;
 }
 
 :root[data-theme='dark'] .s33-foil-pill.is-on {
+  background: #232732;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f4f4f5;
+}
+
+.s33-flip-btn {
+  height: 29px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid #d4d4d8;
+  background: #ffffff;
+  color: #27272a;
+  font-family: var(--font-editorial);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.s33-flip-btn.is-on {
+  background: #18181b;
+  border-color: #18181b;
+  color: #ffffff;
+}
+
+:root[data-theme='dark'] .s33-flip-btn {
+  background: #181b22;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #e4e4e7;
+}
+
+:root[data-theme='dark'] .s33-flip-btn.is-on {
   background: #f4f4f5;
   border-color: #f4f4f5;
   color: #0b0c0e;
