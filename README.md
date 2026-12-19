@@ -1,6 +1,19 @@
-# Mark 印 · 写给十年后的自己
+<p align="center"><img src="docs/icon.svg" width="64" alt=""></p>
+<h1 align="center">Mark 印 · 写给十年后的自己</h1>
 
-[在线写信](https://mark.citygenius.top/) · [离线胶囊页](samples/mark-2036-nfc-capsule.html) · [封存包](samples/mark-2036-sealed.json) · [系统架构图](docs/architecture.png)
+[在线写信](https://mark.citygenius.top/) · [数命平台总站](https://hub.citygenius.top/) · [演示视频（有效至 2026-12-26）](https://c.wss.ink/f/wimftx3oybn) · [系统架构图](docs/architecture.png)
+
+回答三个问题，选一张照片，给十年后的自己留一封能离线打开的信。
+
+[离线胶囊页](samples/mark-2036-nfc-capsule.html) · [封存包](samples/mark-2036-sealed.json)
+
+## 多人同时访问
+
+写信区的原文和口令只在当前页面处理，同一浏览器的标签页会共用已封存的密文和普通对话记录。共用电脑请使用不同浏览器，私信和口令不要填入普通对话。对话中的图片识别繁忙时请稍后重试。
+
+![Mark 印 · 写给十年后的自己架构图](docs/architecture.png)
+
+[交互架构图（下载后打开）](docs/architecture.html)
 
 ## 三分钟写一封信
 
