@@ -1,0 +1,35 @@
+{
+  "id": "33-mark-time-capsule",
+  "name": "Mark 印 · 时间胶囊",
+  "orderNo": "33",
+  "subtitle": "写给未来的信，本机加密封存",
+  "kubaiIcon": "clock",
+  "oklchHue": 298,
+  "panel": "时间胶囊",
+  "placeholder": "有什么话，想留给十年后的自己？",
+  "stagePresence": "orb-only",
+  "defaultPanelWidth": 620,
+  "panelDefaultOpen": true,
+  "composerCapabilities": {
+    "imagePasteAndDrop": false,
+    "fileImportAccept": [
+      ".csv",
+      ".txt",
+      ".png",
+      ".jpg",
+      ".webp"
+    ],
+    "voiceInput": true
+  },
+  "quickStarters": [
+    {
+      "prompt": "帮我想一个能唤起今天记忆的问题。",
+      "label": "填入示例",
+      "actionType": "prompt"
+    }
+  ],
+  "rightCanvasComponent": "33-mark-time-capsule",
+  "redlines": [
+    "只写草稿，不代替用户确认，不泄露个人信息。"
+  ]
+}
