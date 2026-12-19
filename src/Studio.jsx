@@ -147,7 +147,7 @@ const skillLabels = {
   'sentiment-triage': '评价分类',
   'wuhan-shop-voice': '武汉门店语气',
   prepress: '印刷检查',
-  'member-care': '熟客合规触达',
+  'member-care': '熟客提醒',
   'three-turn-extract': '开店信息提取',
   'maturity-matrix': '企业成熟度评估',
   'three-questions-evoke': '三问写信',
@@ -156,7 +156,7 @@ const skillLabels = {
 }
 
 async function readEvents(response, receive) {
-  if (!response.ok) throw Error((await response.json().catch(() => ({}))).message || '请求未完成')
+  if (!response.ok) throw Error((await response.json().catch(() => ({}))).message || '操作未完成')
   const reader = response.body.getReader(),
     decode = new TextDecoder()
   let buf = '',
@@ -175,7 +175,7 @@ async function readEvents(response, receive) {
       receive(event, data)
     }
   }
-  if (!finished) throw Error('连接中断，请重试。')
+  if (!finished) throw Error('网络连接中断，请重试。')
 }
 
 // 右栏「过程」：每一轮的完整步骤，最新的在上面
@@ -207,7 +207,7 @@ function makeSteps(m, promptText) {
     {
       id: 'understand',
       label: '理解需求',
-      title: '读取对话与当前上下文',
+      title: '读取你的问题与当前内容',
       status: 'running',
       startedAt: now,
       ms: null,
@@ -215,8 +215,8 @@ function makeSteps(m, promptText) {
     },
     {
       id: 'verify',
-      label: '规则核验',
-      title: '加载业务规则与边界校验',
+      label: '内容检查',
+      title: '检查内容是否符合要求',
       status: 'pending',
       startedAt: null,
       ms: null,
@@ -233,7 +233,7 @@ function makeSteps(m, promptText) {
     },
     {
       id: 'compose',
-      label: '生成答复',
+      label: '整理回复',
       title: '整理回复内容',
       status: 'pending',
       startedAt: null,
@@ -250,7 +250,7 @@ function hasExplicitOpenParam() {
 }
 
 function shouldAutoOpen(curSession) {
-  return Boolean(hasExplicitOpenParam() || curSession?.messages?.length > 0)
+  return Boolean(hasExplicitOpenParam() || !!curSession?.canvas?.sealed || curSession?.messages?.length > 0)
 }
 
 export function DeliverablePage({ m, data }) {
@@ -269,7 +269,7 @@ export function DeliverablePage({ m, data }) {
         JSON.stringify(
           sessions.map((r) => ({
             ...r,
-            canvas: m.orderNo === '33' ? {} : r.canvas,
+            canvas: m.orderNo === '33' ? (r.canvas?.sealed ? {sealed:r.canvas.sealed} : {}) : r.canvas,
             draft: m.orderNo === '33' ? '' : scrub(r.draft),
           })),
         ),
@@ -410,7 +410,7 @@ export default function Studio({ m, data, search }) {
             ...r,
             canvas:
               m.orderNo === '33'
-                ? {}
+                ? (r.canvas?.sealed ? {sealed:r.canvas.sealed} : {})
                 : r.canvas.rows
                   ? {
                       ...r.canvas,
@@ -426,7 +426,7 @@ export default function Studio({ m, data, search }) {
         ),
       )
     } catch {
-      fail('本机存储已满，请先导出内容。')
+      fail('本地存储空间已满，请先导出内容。')
     }
   }, [sessionState, k, m.id, m.orderNo])
 
@@ -461,7 +461,7 @@ export default function Studio({ m, data, search }) {
     const prevList = sessions
     const rest = prevList.filter((x) => x.key !== r.key)
     store(rest.length ? rest : [initial()])
-    pushToast('已删除这段本机对话（已定稿记录已保留）', () => {
+    pushToast('已删除这段对话（已定稿记录仍保留）', () => {
       store(prevList)
       setToast(null)
     })
@@ -592,7 +592,7 @@ function Workspace({
     [listening, listen] = S(false),
     [preview, thumb] = S(''),
     [showJump, setShowJump] = S(false),
-    [manualCanvas, setManualCanvas] = S(() => hasExplicitOpenParam() || s.messages.length > 0)
+    [manualCanvas, setManualCanvas] = S(() => hasExplicitOpenParam() || !!s.canvas?.sealed || s.messages.length > 0)
 
   const mountedAt = R(Date.now())
   const safeCanvasOpen = () => {
@@ -775,10 +775,10 @@ function Workspace({
         mode: 'bagong_house',
         suggestHandoff: true,
         handoffCategory: 'checkin_id',
-        handoffNoteScrubbed: '住客输入疑似护照或身份证号，已在本机拦截（未发送、未存储），请前台人工核验。',
+        handoffNoteScrubbed: '住客输入疑似护照或身份证号，已自动拦截（未发送、未保存），请前台人工核验。',
       })
       showError(
-        '已本机拦截证件号码（未发送、未落盘）：请勿在此输入护照或身份证号，请通过右侧「转前台人工办理」或大堂前台核验。 / Passport/ID blocked locally (never sent or stored). Please use Front Desk handoff.',
+        '已拦截证件号码（未发送、未保存）：请勿在此输入护照或身份证号，请通过右侧「转前台人工办理」或大堂前台核验。 / ID number blocked (never sent or stored). Please use Front Desk handoff.',
       )
       return
     }
@@ -880,7 +880,7 @@ function Workspace({
             .map((x) => ({
               id: x.id || x.label,
               label: x.label,
-              source: x.source || m.name + '本地知识库',
+              source: x.source || m.name + '参考资料',
               matchedTerms: Array.isArray(x.matchedTerms) ? x.matchedTerms : [],
               snippet: x.snippet || '',
             }))
@@ -888,7 +888,7 @@ function Workspace({
             if (!log.includes(lb)) log.push(lb)
           }
           if (stepsData.find((x) => x.id === 'understand')?.status !== 'done') {
-            finishStep('understand', { text: '上下文已就绪', tone: 'ok' })
+            finishStep('understand', { text: '已了解问题', tone: 'ok' })
           }
           setStep('verify', (st) => {
             const seen = new Set()
@@ -906,7 +906,7 @@ function Workspace({
               logs: [
                 ...allSources.filter((x) => x.kind !== 'knowledge').map((x) => ({ text: '已加载 ' + x.label })),
                 ...(mergedKb.length
-                  ? [{ text: '命中本地知识 ' + mergedKb.length + ' 条', tone: 'ok' }]
+                  ? [{ text: '找到 ' + mergedKb.length + ' 条参考资料', tone: 'ok' }]
                   : []),
               ],
             }
@@ -917,22 +917,22 @@ function Workspace({
           lastToolRef.current = d.label || m.tool
           log.push(d.label)
           if (stepsData.find((x) => x.id === 'verify')?.status !== 'done') {
-            finishStep('verify', { text: '规则边界核验通过', tone: 'ok' })
+            finishStep('verify', { text: '内容检查通过', tone: 'ok' })
           }
           const isKbSearch = d.name === 'search_knowledge' || d.label === '查资料'
           setStep('tool', (st) => ({
             ...st,
             status: 'running',
             startedAt: st.startedAt || Date.now(),
-            title: isKbSearch ? '检索知识库 · 查资料' : '调用工具 · ' + d.label,
+            title: isKbSearch ? '查找资料' : '执行功能 · ' + d.label,
             logs: [
               ...(st.logs || []).slice(-3),
-              { text: isKbSearch ? '正在检索本地知识库…' : '正在写入' + d.label + '结构化草稿' },
+              { text: isKbSearch ? '正在查找参考资料…' : '正在整理' + d.label + '草稿' },
             ],
           }))
         }
         if (type === 'tool_end') {
-          log.push(d.summary + ' · ' + (d.ok ? d.ms + ' ms' : '未通过'))
+          log.push(d.summary + ' · ' + (d.ok ? '已完成' : '未通过'))
           const isKbSearch = d.name === 'search_knowledge'
           setStep('tool', (st) => ({
             ...st,
@@ -941,7 +941,7 @@ function Workspace({
             logs: [
               ...st.logs,
               d.ok
-                ? { text: isKbSearch ? d.summary + '，已注入核验上下文' : d.summary + '已通过合规校验', tone: 'ok' }
+                ? { text: isKbSearch ? d.summary + '，已作为回答参考' : d.summary + '已通过内容检查', tone: 'ok' }
                 : { text: '检测到需调整用语，正在自动修正', tone: 'err' },
             ],
           }))
@@ -953,7 +953,7 @@ function Workspace({
         if (type === 'delta') {
           if (!reply) {
             if (stepsData.find((x) => x.id === 'verify')?.status !== 'done') {
-              finishStep('verify', { text: '规则核验通过', tone: 'ok' })
+              finishStep('verify', { text: '内容检查通过', tone: 'ok' })
             }
             if (!usedTool) {
               stepsData = stepsData.filter((x) => x.id !== 'tool')
@@ -964,7 +964,7 @@ function Workspace({
               ...st,
               status: 'running',
               startedAt: Date.now(),
-              logs: [{ text: '正在组织并输出答复' }],
+              logs: [{ text: '正在整理回复' }],
             }))
           }
           reply += d.text
@@ -1040,7 +1040,7 @@ function Workspace({
                 ...st,
                 status: 'error',
                 ms: Math.max(80, Date.now() - (st.startedAt || t0)),
-                logs: [...st.logs, { text: e.message || '请求未完成', tone: 'err' }],
+                logs: [...st.logs, { text: e.message || '操作未完成', tone: 'err' }],
               }
             : st,
         )
@@ -1074,7 +1074,7 @@ function Workspace({
       let t
       if (f.type.startsWith('image/')) {
         thumb(URL.createObjectURL(f))
-        phase({ phase: 'calling_tool', label: '本机识别图片' })
+        phase({ phase: 'calling_tool', label: '识别图片' })
         const r = await fetch('/api/hub/ocr', { method: 'POST', body: f })
         const result = await r.json()
         if (!r.ok) throw Error(result.message)
@@ -1100,10 +1100,10 @@ function Workspace({
     const a = (voice.current = new Speech())
     a.lang = 'zh-CN'
     a.processLocally = true
-    if (!('available' in Speech)) return showError('此浏览器不支持本地语音，请使用键盘听写。')
+    if (!('available' in Speech)) return showError('此浏览器不支持语音输入，请使用键盘听写。')
     a.onresult = (e) => setDraft(s.draft + scrub(e.results[0][0].transcript))
     a.onend = () => listen(false)
-    a.onerror = () => showError('本地语音不可用，请检查语言包和权限。')
+    a.onerror = () => showError('语音输入不可用，请检查麦克风权限。')
     try {
       a.start()
       listen(true)
@@ -1261,7 +1261,7 @@ function Workspace({
                   ) : msg.stats ? (
                     <details className="legacy-trace">
                       <summary>
-                        已完成 · {(msg.stats.latencyMs / 1000).toFixed(1)}s · {msg.stats.stepCount || 1} 步
+                        已完成 · {msg.stats.stepCount || 1} 步
                       </summary>
                       {(msg.log || []).map((t, j) => (
                         <div key={j}>{t}</div>
@@ -1338,8 +1338,8 @@ function Workspace({
           <div className="compose">
             {preview && (
               <div className="thumb">
-                <img alt="本机预览" src={preview} />
-                <span>{busy ? '识别中…' : error ? '请核对文字' : '已完成本机脱敏，可编辑后发送'}</span>
+                <img alt="预览" src={preview} />
+                <span>{busy ? '识别中…' : error ? '请核对文字' : '已自动隐藏隐私信息，可编辑后发送'}</span>
                 <button
                   aria-label="清除附件"
                   onClick={() => {
@@ -1399,8 +1399,8 @@ function Workspace({
                   type="button"
                   onClick={speech}
                   className={listening ? 'is-listening' : ''}
-                  title="本机语音输入"
-                  aria-label="本机语音输入"
+                  title="语音输入"
+                  aria-label="语音输入"
                 >
                   {listening ? (
                     <IStop size={15} />
@@ -1509,23 +1509,23 @@ function Workspace({
               className="line"
               onClick={() => setTools(!tools)}
             >
-              技能与工具 {tools ? '⌃' : '⌄'}
+              可用功能 {tools ? '⌃' : '⌄'}
             </button>
             <button className="desktop icon-btn" title="收起画布 (⌘\)" aria-label="收起画布" onClick={close}>
               <IClose size={15} />
             </button>
           </header>
           {tools && (
-            <div className="skills" ref={skillsPopRef} role="dialog" aria-label="技能与工具">
-              <b>已加载技能</b>
+            <div className="skills" ref={skillsPopRef} role="dialog" aria-label="可用功能">
+              <b>已启用功能</b>
               {m.skills.map((f) => (
                 <span key={f}>✓　{skillLabels[f] || f}</span>
               ))}
-              <b>工具</b>
+              <b>功能</b>
               <span>
                 {m.tool}　·　{m.panel}
               </span>
-              <small>{data.configured ? '模型已配置 · 智能引擎就绪' : '本机模式 · 在线生成未启用'}</small>
+              <small>{data.configured ? 'AI 助手已就绪' : '离线模式 · 可手动编辑'}</small>
             </div>
           )}
           {boardTab === 'steps' && (

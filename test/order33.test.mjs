@@ -31,7 +31,7 @@ test('#33 端侧 PBKDF2(60万次)+AES-256-GCM 封存、防提前拆封、防篡�
   )
   await assert.rejects(
     check({ ...pack, dImg: (pack.dImg[0] === 'A' ? 'B' : 'A') + pack.dImg.slice(1) }),
-    /配图密文已损坏/,
+    /配图文件已损坏/,
   )
 
   // 向后兼容原 manifests.mjs 断言：unseal 直接返回三段原话数组

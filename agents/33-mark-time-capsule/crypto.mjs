@@ -104,7 +104,7 @@ export async function check(pack) {
 
   if (pack.dImg) {
     if (!pack.ivImg || decode(pack.ivImg).length !== 12 || (await hash(decode(pack.dImg))) !== pack.imgStamp)
-      throw Error('配图密文已损坏')
+      throw Error('配图文件已损坏')
   }
   return {
     id,

@@ -11,7 +11,7 @@ function esc(s) {
 
 export function buildNfcCapsuleHtml(pack, opts = {}) {
   if (!pack || !pack.d || !pack.s || !pack.v || !pack.stamp) {
-    throw Error('缺少有效封存密文包')
+    throw Error('缺少有效的封存文件')
   }
   const { unlockDate, unlockTs } = parseUnlockAt(pack.unlockAt || DEFAULT_UNLOCK_DATE)
   const unlockYear = unlockDate.slice(0, 4)
@@ -108,23 +108,23 @@ export function buildNfcCapsuleHtml(pack, opts = {}) {
       <h1>${esc(alias)}</h1>
       <p class="sub">封存日期：${esc(pack.sealedAt || '2026-12-18')} · 约定开启：${esc(unlockDate)} 00:00（北京时间）</p>
       <div class="seal">
-        <span>算法：PBKDF2-SHA256 (600,000) + AES-256-GCM（开启期 AAD 防篡改绑定）</span>
-        <span>指纹：SHA256 #${esc(pack.stamp.slice(0, 24))}…</span>
+        <span>封存方式：本地加密保存，开启日期绑定校验</span>
+        <span>封存指纹：#${esc(pack.stamp.slice(0, 24))}…</span>
       </div>
     </header>
 
     <section class="sec">
       <div style="font-size:12px;color:#71717a">距离 ${esc(unlockDate)} 开启倒计时</div>
       <div class="timer" id="timer">计算中…</div>
-      <small style="color:#71717a;font-size:11.5px">注：倒计时基于本机设备时钟校验；约定开启日已写入 AES-GCM AAD 认证数据，任何修改均会触发验签拒绝。</small>
+      <small style="color:#71717a;font-size:11.5px">注：倒计时以当前设备时间为准；约定开启日期已绑定在加密文件中，任何改动都会导致校验不通过。</small>
       <div class="dial" role="tablist" aria-label="时间校核模式">
-        <button type="button" id="m-real" class="on">真实设备时间</button>
-        <button type="button" id="m-sim">${esc(unlockDate)} 演练验签</button>
+        <button type="button" id="m-real" class="on">当前时间</button>
+        <button type="button" id="m-sim">${esc(unlockDate)} 体验拆封</button>
       </div>
     </section>
 
     <section class="sec">
-      <b style="font-size:13.5px">本人开启口令验签</b>
+      <b style="font-size:13.5px">输入开启口令</b>
       <form class="row" id="f-open">
         <input id="pwd" type="password" placeholder="输入封存时设置的 ≥8 位开启密码" autocomplete="current-password" />
         <button class="act" type="submit">拆封信件</button>
@@ -133,7 +133,7 @@ export function buildNfcCapsuleHtml(pack, opts = {}) {
       <div class="letter" id="letter"></div>
     </section>
 
-    <footer class="foot">Mark 印时间胶囊 · 纯本机离线解密 · 零字节上传云端</footer>
+    <footer class="foot">Mark 印时间胶囊 · 本地离线打开 · 不会上传云端</footer>
   </main>
   <script>
     const PACK = ${safeJson};
@@ -148,7 +148,7 @@ export function buildNfcCapsuleHtml(pack, opts = {}) {
       const left = Math.max(0, Math.floor((UNLOCK - now) / 1000));
       const el = document.getElementById('timer');
       if (left === 0) {
-        el.textContent = simFuture ? '已拨至 ' + UNLOCK_DATE + ' · 可输入密码验签' : '已到开启时间 · 可拆封';
+        el.textContent = simFuture ? '已切换至 ' + UNLOCK_DATE + ' · 可输入密码拆封' : '已到开启时间 · 可拆封';
       } else {
         const d = Math.floor(left / 86400);
         const hms = new Date((left % 86400) * 1000).toISOString().slice(11, 19);
@@ -170,7 +170,7 @@ export function buildNfcCapsuleHtml(pack, opts = {}) {
       simFuture = true;
       document.getElementById('m-sim').className = 'on';
       document.getElementById('m-real').className = '';
-      document.getElementById('status').textContent = '已切换至 ' + UNLOCK_DATE + ' 演练时钟，可输入封存密码测试端侧解密。';
+      document.getElementById('status').textContent = '已切换至 ' + UNLOCK_DATE + '，可输入封存密码体验拆封。';
       updateClock();
     };
 
@@ -187,7 +187,7 @@ export function buildNfcCapsuleHtml(pack, opts = {}) {
       box.textContent = '';
       const now = simFuture ? UNLOCK + 1000 : Date.now();
       if (now < UNLOCK) {
-        st.textContent = '未到 ' + UNLOCK_DATE + ' 开启时间（如需现场核验密文，可点击上方“' + UNLOCK_DATE + ' 演练验签”）。';
+        st.textContent = '未到 ' + UNLOCK_DATE + ' 开启时间（如想提前体验拆封，可点击上方“' + UNLOCK_DATE + ' 体验拆封”）。';
         return;
       }
       const pass = document.getElementById('pwd').value;
@@ -195,10 +195,10 @@ export function buildNfcCapsuleHtml(pack, opts = {}) {
         st.textContent = '请输入至少 8 位开启密码。';
         return;
       }
-      st.textContent = '正在本机执行 600,000 次 PBKDF2 密钥派生与完整性校验…';
+      st.textContent = '正在校验文件并解锁…';
       try {
         const cipher = dec(PACK.d);
-        if ((await sha256Hex(cipher)) !== PACK.stamp) throw new Error('密文哈希不匹配，文件已被篡改或损坏');
+        if ((await sha256Hex(cipher)) !== PACK.stamp) throw new Error('文件校验未通过，可能已被改动或损坏');
         const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
         const key = await crypto.subtle.deriveKey(
           { name: 'PBKDF2', salt: dec(PACK.s), iterations: 600000, hash: 'SHA-256' },
@@ -231,9 +231,9 @@ export function buildNfcCapsuleHtml(pack, opts = {}) {
           box.append(img);
         }
         box.className = 'letter open';
-        st.textContent = '✓ SHA-256 完整性与 AES-GCM 认证通过，已原样还原信件。';
+        st.textContent = '✓ 校验通过，已原样还原信件。';
       } catch (err) {
-        st.textContent = err.name === 'OperationError' ? '开启密码不匹配或开启日期/密文认证失败。' : err.message;
+        st.textContent = err.name === 'OperationError' ? '开启密码不匹配，或文件校验未通过。' : err.message;
       }
     };
   </script>

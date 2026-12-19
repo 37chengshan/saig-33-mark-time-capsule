@@ -4,6 +4,7 @@ import { buildNfcCapsuleHtml } from './nfcPage.mjs'
 import CapsuleHoloCard from './holo/CapsuleHoloCard.jsx'
 import { KubaiIcon } from '../../src/KubaiIcon'
 import './capsule.css'
+import {useTaskProgress} from '../../src/TaskProgress'
 
 const UNLOCK_PRESETS = [
   { year: '2027', date: '2027-01-01', label: '2027 元旦' },
@@ -104,6 +105,7 @@ export default function TimeCapsuleCanvas({ c, change, open }) {
   const q1InputRef = useRef(null)
 
   const pack = c.sealed
+  useEffect(()=>{setConfirmVerbatim(false);setAllowPublicCover(false)},[unlockDate,artId,customImage])
   const activeUnlockDate = (() => {
     try {
       return parseUnlockAt(pack?.unlockAt || unlockDate).unlockDate
@@ -148,26 +150,32 @@ export default function TimeCapsuleCanvas({ c, change, open }) {
   const displayArtLabel =
     (artId === 'custom' && !pack) || unsealedData?.customImage ? '本人本机纪念照片' : artMeta.label
 
-  async function runAction(fn) {
+  const [startTask,progress]=useTaskProgress()
+  const busyRef=useRef(false)
+  async function runAction(fn,label='核验胶囊') {
+    if(busyRef.current)return
+    busyRef.current=true
+    const next=startTask(label)
     setBusy(true)
     setMsg('')
     setMsgOk(false)
     try {
-      await fn()
+      await fn();next()
     } catch (e) {
+      next(true)
       setMsgOk(false)
       setMsg(e.name === 'OperationError' ? '开启密码不匹配或密文认证失败' : e.message)
     } finally {
-      setBusy(false)
+      busyRef.current=false;setBusy(false)
     }
   }
 
   function fillDemoDraft() {
     setAnswers([...DEMO_ANSWERS])
-    setPass('Wuhan2036!')
-    setConfirmVerbatim(true)
+    setConfirmVerbatim(false)
+    setAllowPublicCover(false)
     setMsgOk(true)
-    setMsg('已在本机内存填入演示三问原话与示例口令（Wuhan2036!），可直接点击“本人确认 · 加密封存”体验全流程。')
+    setMsg('示例已填入，请核对后再确认。')
   }
 
   async function handleLocalPhoto(e) {
@@ -218,7 +226,7 @@ export default function TimeCapsuleCanvas({ c, change, open }) {
   const secs = String(Math.min(180, elapsedSec) % 60).padStart(2, '0')
 
   return (
-    <div className="page s33-root">
+    <div className={'page s33-root' + (pack ? ' is-packed' : ' is-writing')}>
       {/* 顶栏：隐私零留痕徽章 + 3 分钟慢聊沙漏提示 */}
       <div className="s33-topbar noPrint">
         <div className="s33-topbar-left">
@@ -228,18 +236,18 @@ export default function TimeCapsuleCanvas({ c, change, open }) {
           </span>
           <span className="s33-pill is-priv">
             <KubaiIcon name="circle-check" size={12} tone="emerald" />
-            纯本机加密 · 零服务端留痕
+            仅本机
           </span>
           {!pack && (
             <span className="s33-pill hub-num">
               <KubaiIcon name="clock" size={12} tone="amber" />
-              三问慢聊 {mins}:{secs} / 03:00
+              <span className="letter-meter" aria-hidden="true">{answers.map((v,i)=><i key={i} className={v.trim() ? 'written' : ''} />)}</span> {answers.filter(v=>v.trim()).length}/3 · {mins}:{secs}
             </span>
           )}
         </div>
         {!pack ? (
           <button type="button" className="s33-btn-line" onClick={fillDemoDraft}>
-            填入演示原话体验封存
+            试填示例
           </button>
         ) : (
           <button
@@ -250,6 +258,12 @@ export default function TimeCapsuleCanvas({ c, change, open }) {
               setSim2036(false)
               setPass('')
               setMsg('')
+              setConfirmVerbatim(false)
+              setAllowPublicCover(false)
+              setAnswers(['','',''])
+              setCustomImage('')
+              setElapsedSec(0)
+              startTsRef.current=Date.now()
               change({ sealed: null })
             }}
           >
@@ -276,7 +290,7 @@ export default function TimeCapsuleCanvas({ c, change, open }) {
             <div className="s33-sec-head">
               <span className="s33-sec-title">
                 <KubaiIcon name="compass" size={15} tone="sky" />
-                <b>1. 选纪念画面</b>
+                <b>选择画面</b>
               </span>
             </div>
             <div className="s33-arts s33-photo-picker" role="radiogroup" aria-label="武汉五景纪念画片">
@@ -324,7 +338,7 @@ export default function TimeCapsuleCanvas({ c, change, open }) {
             <div className="s33-sec-head">
               <span className="s33-sec-title">
                 <KubaiIcon name="message-circle-heart" size={15} tone="coral" />
-                <b>2. 写给 {activeUnlockYear} 年的三段原话</b>
+                <b>写给 {activeUnlockYear} 年的我</b>
               </span>
               <div style={{ display: 'flex', gap: 5 }}>
                 {PROMPT_THEMES.map((t) => (
@@ -376,7 +390,7 @@ export default function TimeCapsuleCanvas({ c, change, open }) {
                   value={val}
                   maxLength={1500}
                   placeholder="写下你的原话…"
-                  onChange={(e) => setAnswers(answers.map((v, j) => (j === i ? e.target.value : v)))}
+                  onChange={(e) => { setConfirmVerbatim(false); setAnswers(answers.map((v, j) => (j === i ? e.target.value : v))) }}
                 />
               </label>
             ))}
@@ -386,7 +400,7 @@ export default function TimeCapsuleCanvas({ c, change, open }) {
           <section className="s33-box" aria-label="原话核对与加密封存">
             <span className="s33-sec-title">
               <KubaiIcon name="award" size={15} tone="amber" />
-              <b>3. 核对并加密封存</b>
+              <b>核对与封存</b>
             </span>
             {answers.some((x) => x.trim()) && (
               <div className="s33-review-box">
@@ -473,13 +487,14 @@ export default function TimeCapsuleCanvas({ c, change, open }) {
                     })
                     change({ sealed: sealedPack })
                     setRitualSeq((n) => n + 1)
+                    setConfirmVerbatim(false)
                     setAnswers(['', '', ''])
                     setCustomImage('')
                     setPass('')
                     setUnsealedData(null)
                     setMsgOk(true)
                     setMsg(`✓ 火漆烫金封存完成（约定 ${unlockDate} 开启）！内存明文已清空，可导出自包含 NFC 页面或演练验签。`)
-                  })
+                  },'加密封存')
                 }
               >
                 本人确认 · 加密封存 →
@@ -498,6 +513,12 @@ export default function TimeCapsuleCanvas({ c, change, open }) {
                     runAction(async () => {
                       if (f.size > 512 * 1024) throw Error('密文文件超出大小限制')
                       const verified = await check(JSON.parse(await f.text()))
+                      setConfirmVerbatim(false)
+                      setAllowPublicCover(false)
+                      setAnswers(['','',''])
+                      setCustomImage('')
+                      setPass('')
+                      setSim2036(false)
                       change({ sealed: verified })
                       if (verified.unlockAt) setUnlockDate(verified.unlockAt)
                       setRitualSeq((n) => n + 1)
@@ -543,7 +564,7 @@ export default function TimeCapsuleCanvas({ c, change, open }) {
             </div>
 
             <small className="s33-muted-copy">
-              已生成离线自包含页面，请妥善备份文件并记牢口令。
+              可导出离线页面。请备份文件并记牢口令。
             </small>
 
             <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap' }}>
@@ -629,7 +650,7 @@ export default function TimeCapsuleCanvas({ c, change, open }) {
                 onClick={() => {
                   setSim2036(true)
                   setMsgOk(true)
-                  setMsg(`已拨至 ${activeUnlockDate} 00:00 演练时钟，输入开启密码（演示口令 Wuhan2036!）即可当场核验解密。`)
+                  setMsg(`已拨至 ${activeUnlockDate} 00:00 演练时钟，输入你封存时设置的开启密码即可当场核验解密。`)
                 }}
               >
                 演练拨盘：拨至 {activeUnlockDate}
@@ -642,7 +663,7 @@ export default function TimeCapsuleCanvas({ c, change, open }) {
                 aria-label="输入开启密码验签"
                 placeholder="输入封存时设置的开启密码"
                 value={pass}
-                onChange={(e) => setPass(e.target.value)}
+                onChange={(e) => {setUnsealedData(null);setPass(e.target.value)}}
               />
               <button
                 type="button"
@@ -650,6 +671,7 @@ export default function TimeCapsuleCanvas({ c, change, open }) {
                 disabled={busy}
                 onClick={() =>
                   runAction(async () => {
+                    setUnsealedData(null)
                     const res = await unsealFull(pass, pack, effectiveNow)
                     setUnsealedData(res)
                     setMsgOk(true)
@@ -667,7 +689,8 @@ export default function TimeCapsuleCanvas({ c, change, open }) {
                 onClick={() =>
                   runAction(async () => {
                     const tampered = { ...pack, d: (pack.d[0] === 'A' ? 'B' : 'A') + pack.d.slice(1) }
-                    await unsealFull(pass || 'Wuhan2036!', tampered, activeUnlockTs + 1000)
+                    if (!pass) throw new Error('请先输入你设置的开启密码')
+                    await unsealFull(pass, tampered, activeUnlockTs + 1000)
                   })
                 }
               >
@@ -700,6 +723,7 @@ export default function TimeCapsuleCanvas({ c, change, open }) {
         </>
       )}
 
+      {progress}
       {msg && (
         <div role="status" className={'s33-status ' + (msgOk ? 'is-ok' : '')}>
           <KubaiIcon name={msgOk ? 'circle-check' : 'circle-alert'} size={14} tone={msgOk ? 'emerald' : 'amber'} />

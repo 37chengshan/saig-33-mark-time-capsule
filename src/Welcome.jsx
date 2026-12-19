@@ -103,10 +103,10 @@ export function Welcome({ m, open, load, attach, fill, demo, tools }) {
   const cards = [
     [m.panel, m.subtitle, open, <Icon m={m} size={23} />],
     review
-      ? ['试用样例', '导入 50 条模拟评价', demo, <GrokOrb active size={22} look={LOOKS.rubik} />]
+      ? ['试用示例', '导入 50 条示例评价', demo, <GrokOrb active size={22} look={LOOKS.rubik} />]
       : ['从示例开始', m.quickStarters[0].prompt, fill, <GrokOrb active size={22} look={LOOKS.rubik} />],
     ['导入资料', review ? '截图、CSV 或文本文件' : '图片识别或文本文件', attach, <IPlus />],
-    ['技能与工具', m.tool, tools, <ILayers />],
+    ['可用功能', m.tool, tools, <ILayers />],
   ]
   return (
     <div className="welcome">
